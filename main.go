@@ -14,16 +14,18 @@ import (
 type Ghost struct {
 	UserID    int64   `json:"userId"`
 	ServerID  string  `json:"serverId"`
+	RoomID    string  `json:"roomId"`
 	X         float64 `json:"x"`
 	Y         float64 `json:"y"`
 	Z         float64 `json:"z"`
-	RY        float64 `json:"ry"`   // rotation around Y (degrees)
-	Anim      string  `json:"anim"` // optional: "idle", "walk", "jump"...
-	UpdatedAt int64   `json:"-"`    // unix millis
+	RY        float64 `json:"ry"`
+	Anim      string  `json:"anim"`
+	UpdatedAt int64   `json:"updatedAt"` // was "-", so Lua never received it
 }
 
 type syncRequest struct {
 	ServerID string  `json:"serverId"`
+	RoomID   string  `json:"roomId"`
 	Players  []Ghost `json:"players"`
 }
 
@@ -137,6 +139,7 @@ func handleSync(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, p := range req.Players {
 		p.ServerID = req.ServerID
+		p.RoomID = req.RoomID
 		store(p)
 	}
 	writeJSON(w, http.StatusOK, othersThan(req.ServerID))
